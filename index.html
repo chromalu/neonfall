@@ -6,10 +6,19 @@
 <meta name="theme-color" content="#05040b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>NEONFALL</title>
-<link rel="stylesheet" href="css/style.css?v=0.6.2">
+<link rel="stylesheet" href="css/style.css?v=0.7">
 </head>
 <body>
 <canvas id="game"></canvas>
+
+<!-- Ladebildschirm -->
+<div id="splash" class="splash">
+  <canvas></canvas>
+  <div class="splash-title">
+    <h1 class="logo"><i style="--d:0ms">N</i><i style="--d:90ms">E</i><i style="--d:180ms">O</i><i style="--d:270ms">N</i><span><i style="--d:360ms">F</i><i style="--d:450ms">A</i><i style="--d:540ms">L</i><i style="--d:630ms">L</i></span></h1>
+    <p class="tag">Stapeln. Drehen. Abräumen.</p>
+  </div>
+</div>
 
 <!-- Hauptmenü -->
 <div id="menu" class="overlay">
@@ -214,18 +223,19 @@
 </div>
 <div id="achToast" class="ach-toast hidden"><span class="ach-icon"></span><div><small>Erfolg freigeschaltet</small><b></b></div></div>
 
-<script src="js/config.js?v=0.6.2"></script>
-<script src="js/rng.js?v=0.6.2"></script>
-<script src="js/settings.js?v=0.6.2"></script>
-<script src="js/engine.js?v=0.6.2"></script>
-<script src="js/ai.js?v=0.6.2"></script>
-<script src="js/replay.js?v=0.6.2"></script>
-<script src="js/input.js?v=0.6.2"></script>
-<script src="js/gestures.js?v=0.6.2"></script>
-<script src="js/audio.js?v=0.6.2"></script>
-<script src="js/music.js?v=0.6.2"></script>
-<script src="js/render.js?v=0.6.2"></script>
-<script src="js/achievements.js?v=0.6.2"></script>
-<script src="js/main.js?v=0.6.2"></script>
+<script src="js/config.js?v=0.7"></script>
+<script src="js/splash.js?v=0.7"></script>
+<script src="js/rng.js?v=0.7"></script>
+<script src="js/settings.js?v=0.7"></script>
+<script src="js/engine.js?v=0.7"></script>
+<script src="js/ai.js?v=0.7"></script>
+<script src="js/replay.js?v=0.7"></script>
+<script src="js/input.js?v=0.7"></script>
+<script src="js/gestures.js?v=0.7"></script>
+<script src="js/audio.js?v=0.7"></script>
+<script src="js/music.js?v=0.7"></script>
+<script src="js/render.js?v=0.7"></script>
+<script src="js/achievements.js?v=0.7"></script>
+<script src="js/main.js?v=0.7"></script>
 </body>
 </html>

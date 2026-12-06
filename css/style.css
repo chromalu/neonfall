@@ -498,3 +498,39 @@ small.block { display: block; margin-top: 8px; }
   .cols { grid-template-columns: 1fr; }
 }
 @media (pointer: coarse) { .btn kbd, .settings small.block kbd { display: none; } }
+
+/* ---------- Ladebildschirm ---------- */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: radial-gradient(ellipse at 50% 60%, #1a0f3a 0%, #07051a 55%, #030208 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: none;
+}
+.splash canvas { position: absolute; inset: 0; }
+.splash.out { opacity: 0; transform: scale(1.06); pointer-events: none; }
+.splash-title { position: relative; width: 100%; text-align: center; margin-top: 22vh; }
+.splash-title .logo { font-size: clamp(30px, 9vw, 92px); white-space: nowrap; }
+@media (max-width: 560px) { .splash-title .logo { letter-spacing: 0.03em; } .splash-title .tag { font-size: 10px; letter-spacing: 0.2em; } }
+.splash-title .logo i { font-style: normal; display: inline-block; opacity: 0; }
+.splash-title .tag { opacity: 0; margin-top: 10px; }
+.splash.logo-on .logo i { animation: neonOn 0.7s var(--d) both; }
+.splash.logo-on .tag { animation: fadeIn 0.6s 0.9s both; }
+.splash.static .logo i, .splash.static .tag { animation: none; opacity: 1; }
+
+/* Neonröhre springt an: flackert ein paar Mal, dann leuchtet sie */
+@keyframes neonOn {
+  0%   { opacity: 0; transform: translateY(-8px) scale(1.15); filter: blur(4px); }
+  15%  { opacity: 1; transform: none; filter: none; }
+  22%  { opacity: 0.15; }
+  30%  { opacity: 1; }
+  38%  { opacity: 0.35; }
+  46%  { opacity: 1; text-shadow: 0 0 22px currentColor, 0 0 60px currentColor; }
+  100% { opacity: 1; }
+}
