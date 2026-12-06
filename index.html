@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#05040b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>NEONFALL</title>
+<link rel="stylesheet" href="css/style.css?v=0.6.2">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- Hauptmenü -->
+<div id="menu" class="overlay">
+  <div class="panel wide">
+    <h1 class="logo">NEON<span>FALL</span></h1>
+    <p class="tag">Stapeln. Drehen. Abräumen.</p>
+
+    <div id="modes" class="modes"></div>
+    <p id="modeDesc" class="mode-desc"></p>
+
+    <div id="levelRow" class="row">
+      <label for="startLevel">Startlevel</label>
+      <select id="startLevel"></select>
+    </div>
+
+    <div id="aiRow" class="row hidden">
+      <label for="aiLevel">KI-Stärke</label>
+      <select id="aiLevel">
+        <option value="leicht">Leicht</option>
+        <option value="mittel">Mittel</option>
+        <option value="schwer">Schwer</option>
+        <option value="extrem">Extrem</option>
+      </select>
+    </div>
+
+    <button id="btnStart" class="btn primary">Start <kbd>Enter</kbd></button>
+    <button id="btnBestReplay" class="btn hidden">▶ Rekord-Replay ansehen</button>
+    <button id="btnSettings" class="btn">Einstellungen</button>
+    <button id="btnAch" class="btn">🏆 Erfolge <span id="achCount"></span></button>
+
+    <div class="cols">
+      <div>
+        <h3>Steuerung</h3>
+        <table id="keysTable" class="keys"></table>
+      </div>
+      <div>
+        <h3 id="scoresTitle">Bestenliste</h3>
+        <ol id="scores" class="scores"></ol>
+      </div>
+    </div>
+    <p id="padHint" class="hint hidden">🎮 Gamepad erkannt – drück <b>Start</b> zum Spielen</p>
+  </div>
+</div>
+
+<!-- Einstellungen -->
+<div id="settings" class="overlay hidden">
+  <div class="panel wide settings">
+    <h2>Einstellungen</h2>
+    <div class="set-grid">
+      <section>
+        <h3>Steuerungs-Tempo</h3>
+        <div class="slider">
+          <label for="sDas">Verzögerung beim Halten (DAS)<span id="vDas"></span></label>
+          <input id="sDas" type="range" min="40" max="300" step="1">
+          <small>Wie lange du ←/→ halten musst, bis der Stein von selbst weiterläuft.</small>
+        </div>
+        <div class="slider">
+          <label for="sArr">Wiederholrate (ARR)<span id="vArr"></span></label>
+          <input id="sArr" type="range" min="0" max="100" step="1">
+          <small>Wie schnell er danach läuft. 0 = sofort an die Wand.</small>
+        </div>
+        <div class="slider">
+          <label for="sSdf">Soft-Drop-Tempo<span id="vSdf"></span></label>
+          <input id="sSdf" type="range" min="5" max="41" step="1">
+          <small>Wie viel schneller ↓ den Stein fallen lässt. Ganz rechts = sofort.</small>
+        </div>
+      </section>
+
+      <section>
+        <h3>Tastenbelegung</h3>
+        <table id="bindTable" class="bind"></table>
+        <button id="btnResetKeys" class="btn small">Tasten zurücksetzen</button>
+        <small class="block">Klick auf eine Taste und drück dann die neue. <kbd>Esc</kbd> bricht ab, <kbd>Entf</kbd> löscht.</small>
+      </section>
+
+      <section>
+        <h3>Ton</h3>
+        <label class="check"><input id="cMusic" type="checkbox"> Musik an <kbd>N</kbd></label>
+        <label class="check"><input id="cSfx" type="checkbox"> Soundeffekte an <kbd>M</kbd></label>
+        <div class="slider">
+          <label for="sMusic">Lautstärke Musik<span id="vMusic"></span></label>
+          <input id="sMusic" type="range" min="0" max="100" step="1">
+        </div>
+        <div class="slider">
+          <label for="sSfx">Lautstärke Soundeffekte<span id="vSfx"></span></label>
+          <input id="sSfx" type="range" min="0" max="100" step="1">
+        </div>
+      </section>
+
+      <section>
+        <h3>Grafik</h3>
+        <label class="check"><input id="cGhost" type="checkbox"> Ghost-Stein anzeigen</label>
+        <label class="check"><input id="cGrid" type="checkbox"> Gitter im Feld</label>
+        <div class="row left">
+          <label for="sEffects">Grafik-Effekte</label>
+          <select id="sEffects">
+            <option value="full">Voll</option>
+            <option value="reduced">Reduziert</option>
+            <option value="off">Aus</option>
+          </select>
+        </div>
+        <div class="row left">
+          <label for="sTouch">Handy-Steuerung</label>
+          <select id="sTouch">
+            <option value="auto">Automatisch (Wischen)</option>
+            <option value="gesture">Wischen</option>
+            <option value="buttons">Knöpfe</option>
+            <option value="off">Aus</option>
+          </select>
+        </div>
+        <div class="slider">
+          <label for="sSwipe">Wisch-Empfindlichkeit<span id="vSwipe"></span></label>
+          <input id="sSwipe" type="range" min="50" max="200" step="5">
+          <small>Höher = der Stein wandert schon bei kürzeren Wischern.</small>
+        </div>
+      </section>
+    </div>
+    <button id="btnSettingsDone" class="btn primary">Fertig <kbd>Esc</kbd></button>
+    <button id="btnSettingsReset" class="btn small ghost">Alles auf Standard</button>
+  </div>
+</div>
+
+<!-- Erfolge -->
+<div id="achievements" class="overlay hidden">
+  <div class="panel wide">
+    <h2>Erfolge</h2>
+    <p id="achSummary" class="tag"></p>
+    <div id="achList" class="ach-list"></div>
+    <button id="btnAchDone" class="btn primary">Zurück <kbd>Esc</kbd></button>
+  </div>
+</div>
+
+<!-- Pause -->
+<div id="pause" class="overlay hidden">
+  <div class="panel small">
+    <h2>Pause</h2>
+    <button id="btnResume" class="btn primary">Weiter <kbd>Esc</kbd></button>
+    <button id="btnRestart" class="btn">Neustart <kbd>R</kbd></button>
+    <button id="btnSettings2" class="btn">Einstellungen</button>
+    <button id="btnMenu1" class="btn">Hauptmenü</button>
+  </div>
+</div>
+
+<!-- Ergebnis -->
+<div id="gameover" class="overlay hidden">
+  <div class="panel small">
+    <h2 id="goTitle">Game Over</h2>
+    <div id="newBest" class="badge hidden">Neuer Rekord!</div>
+    <div class="main-result">
+      <span id="goMainLabel">Punkte</span>
+      <b id="goMain">0</b>
+      <small id="goSub"></small>
+    </div>
+    <div class="final">
+      <div><span>Punkte</span><b id="goScore">0</b></div>
+      <div><span>Reihen</span><b id="goLines">0</b></div>
+      <div><span>Level</span><b id="goLevel">1</b></div>
+      <div><span>Zeit</span><b id="goTime">0:00</b></div>
+      <div><span>Steine/s</span><b id="goPps">0</b></div>
+      <div><span>T-Spins</span><b id="goTspins">0</b></div>
+      <div><span>Quads</span><b id="goQuads">0</b></div>
+      <div><span>Max. Combo</span><b id="goCombo">0</b></div>
+    </div>
+    <button id="btnAgain" class="btn primary">Nochmal <kbd>Enter</kbd></button>
+    <button id="btnReplay" class="btn">▶ Replay ansehen</button>
+    <button id="btnMenu2" class="btn">Hauptmenü</button>
+  </div>
+</div>
+
+<!-- Touch-Steuerung (Handy / Tablet) -->
+<div id="touch" class="touch hidden">
+  <div class="tpad">
+    <button data-action="hold" class="t-hold">HOLD</button>
+    <button data-action="left" class="t-left">◀</button>
+    <button data-action="soft" class="t-soft">▼</button>
+    <button data-action="right" class="t-right">▶</button>
+  </div>
+  <div class="tbtns">
+    <button data-action="r180" class="t-180">180°</button>
+    <button data-action="ccw" class="t-ccw">⟲</button>
+    <button data-action="cw" class="t-cw">⟳</button>
+    <button data-action="hard" class="t-hard">⤓</button>
+  </div>
+  <button id="touchPause" class="t-pause" aria-label="Pause">❚❚</button>
+</div>
+
+<!-- Replay-Leiste -->
+<div id="replayBar" class="replay-bar hidden">
+  <b>REPLAY</b>
+  <span id="replayInfo"></span>
+  <div class="replay-prog"><div id="replayProg"></div></div>
+  <span class="replay-keys"><kbd>Leertaste</kbd> Pause · <kbd>←</kbd><kbd>→</kbd> Tempo · <kbd>Esc</kbd> Ende</span>
+</div>
+
+<div id="muteHint" class="mute-hint hidden"></div>
+<div id="gestHelp" class="gest-help hidden">
+  <div><b>↔</b> Ziehen = Stein bewegen</div>
+  <div><b>●</b> Tippen = drehen <small>(links ⟲ · rechts ⟳)</small></div>
+  <div><b>↓</b> Langsam runter = schneller fallen</div>
+  <div><b>⤓</b> Schnell runter wischen = fallen lassen</div>
+  <div><b>↑</b> Hoch wischen = Hold</div>
+</div>
+<div id="achToast" class="ach-toast hidden"><span class="ach-icon"></span><div><small>Erfolg freigeschaltet</small><b></b></div></div>
+
+<script src="js/config.js?v=0.6.2"></script>
+<script src="js/rng.js?v=0.6.2"></script>
+<script src="js/settings.js?v=0.6.2"></script>
+<script src="js/engine.js?v=0.6.2"></script>
+<script src="js/ai.js?v=0.6.2"></script>
+<script src="js/replay.js?v=0.6.2"></script>
+<script src="js/input.js?v=0.6.2"></script>
+<script src="js/gestures.js?v=0.6.2"></script>
+<script src="js/audio.js?v=0.6.2"></script>
+<script src="js/music.js?v=0.6.2"></script>
+<script src="js/render.js?v=0.6.2"></script>
+<script src="js/achievements.js?v=0.6.2"></script>
+<script src="js/main.js?v=0.6.2"></script>
+</body>
+</html>
